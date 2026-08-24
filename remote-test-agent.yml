@@ -1,0 +1,21 @@
+name: Remote Test Agent
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run remote host readiness probe
+        env:
+          KAVENTRA_CONTROL_PLANE_TOKEN: ${{ secrets.KAVENTRA_CONTROL_PLANE_TOKEN }}
+          KAVENTRA_ACCOUNT_EMAIL: ${{ secrets.KAVENTRA_ACCOUNT_EMAIL }}
+          KAVENTRA_ACCOUNT_PASSWORD: ${{ secrets.KAVENTRA_ACCOUNT_PASSWORD }}
+          KAVENTRA_ROOM_ID: ${{ vars.KAVENTRA_ROOM_ID }}
+        run: node Tools/RemoteTestAgent/remote-client-probe.mjs
